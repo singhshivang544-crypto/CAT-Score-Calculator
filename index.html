@@ -1,0 +1,689 @@
+﻿<!doctype html><html lang="en"><head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CAT Score Predictor | Accurate Raw Score & Percentile for IIMs</title>
+    <meta name="description" content="Simple and accurate CAT Score Calculator updated with official CAT 2024 Marks vs. Percentile data. Estimate your Raw Score and Scaled Score based on the latest +3/-1 marking scheme."/>
+    <meta name="keywords" content="CAT Score Calculator, CAT Raw Score, CAT Percentile, CAT 2024 Score, IIM Cutoff, VARC, DILR, QA, Scaled Score"/>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel-stylesheet>
+    <style>
+        /* --- Simple & Accurate CAT Theme (V1.3) --- */
+        :root {
+            --primary: #512DA8; /* Deep Indigo/Purple */
+            --primary-light: #D1C4E9; /* Light Lavender Accent */
+            --accent-green: #38761d;
+            --bg-light: #f9f9f9; /* Near white background */
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --text-muted: #7f8c8d;
+            --overall-highlight: #F3E5F5;
+            --error: #c0392b;
+            --border: #e1e4e8;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --radius: 8px;
+        }
+        * {box-sizing: border-box;}
+        body {margin: 0;font-family: 'Roboto', sans-serif;background-color: var(--bg-light);color: var(--text-dark);min-height: 100vh;display: flex;align-items: center;justify-content: center;padding: 15px;flex-direction: column;}
+        .container {width: 100%;max-width: 800px;}
+        header {text-align: center;margin-bottom: 25px;}
+        h1 {color: var(--primary);font-size: 2rem;font-weight: 900;margin-bottom: 5px;}
+        p.lead {color: var(--text-muted);font-size: 1rem;}
+        
+        /* Main Card and Layout */
+        .card {background: var(--card-bg);border-radius: var(--radius);padding: 25px;box-shadow: var(--shadow);display: grid;gap: 25px;}
+        @media (min-width: 600px) {.card {grid-template-columns: 1fr 1fr;}}
+        .inputs-area {padding-right: 15px;}
+        @media (min-width: 600px) {.inputs-area {border-right: 1px solid var(--border);}}
+        @media (max-width: 599px) {.inputs-area {padding-right: 0; padding-bottom: 25px; margin-bottom: 25px; border-bottom: 1px solid var(--border);}}
+
+
+        /* Input Styles */
+        h3 {color: var(--primary);font-weight: 700;margin-top: 0; margin-bottom: 15px; font-size: 1.2rem;}
+        .input-group {margin-bottom: 15px;}
+        .input-group label {color: var(--text-dark);font-weight: 500; font-size: 0.95rem; display: block; margin-bottom: 5px;}
+        input[type="number"], input[type="text"], input[type="email"] {width: 100%;padding: 10px;border-radius: 4px;border: 1px solid var(--border);font-size: 0.95rem;background-color: white;color: var(--text-dark);}
+        input[type="number"]:focus, input[type="text"]:focus, input[type="email"]:focus {border-color: var(--primary);box-shadow: 0 0 0 2px rgba(81, 45, 168, 0.2);outline: none;}
+        
+        .mandatory-inputs {padding: 15px; border: 1px solid var(--primary-light); border-radius: var(--radius); background-color: var(--overall-highlight); margin-bottom: 20px;}
+
+
+        /* Sectional Input Grid */
+        .sectional-input-box {margin-bottom: 20px; border: 1px solid var(--primary-light); padding: 12px; border-radius: var(--radius);}
+        .sectional-input-box label {margin-bottom: 10px; font-size: 1rem; color: var(--primary);}
+        
+        .type-split {display: grid; grid-template-columns: 1fr 1fr; gap: 10px;}
+        .type-section h5 {font-size: 0.85rem; font-weight: 700; color: var(--text-dark); margin: 0 0 5px 0;}
+        .row {display: flex;gap: 5px;}
+        .row input {text-align: center; padding: 8px;}
+        
+        /* Result Dashboard */
+        .result-dashboard {display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 25px;}
+        .stat-box {background-color: var(--overall-highlight);border: 1px solid var(--primary-light);padding: 15px;text-align: center;border-radius: var(--radius);}
+        .stat-box h4 {margin: 0 0 5px 0;color: var(--primary);font-size: 0.9rem;font-weight: 500;}
+        .stat-box span {font-size: 2rem;font-weight: 900;color: var(--primary);}
+        #percentileRange {color: var(--accent-green);}
+
+
+        /* Scorecard Table */
+        .scorecard-table {width: 100%;border-collapse: collapse;font-size: 0.9rem;text-align: center;margin-top: 15px;}
+        .scorecard-table th {background-color: var(--primary);color: white;padding: 10px 5px;font-weight: 500;}
+        .scorecard-table td {padding: 10px 5px;border: 1px solid var(--border);border-top: none;color: var(--text-dark);}
+        .scorecard-table tbody tr:nth-child(odd) {background-color: var(--overall-highlight);}
+        .score-col {font-weight: 700;color: var(--primary);}
+        .overall-summary {background-color: var(--primary-light) !important; font-weight: 700; border-top: 2px solid var(--primary) !important;}
+        .overall-summary td {color: var(--text-dark) !important; background-color: var(--primary-light) !important;}
+
+
+        .controls {display: flex;justify-content: center;align-items: center;margin-top: 20px;}
+        .btn {background: var(--primary);color: white;padding: 12px 30px;border-radius: 6px;border: none;cursor: pointer;font-weight: 700;font-size: 1rem;transition: background-color 0.2s;}
+        .btn:hover {background-color: #4527a0;}
+
+
+        /* Secondary Data Toggle (Readability improvement) */
+        .secondary-content {margin-top: 30px; padding: 25px; background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); width: 100%;}
+        .toggle-section {margin-bottom: 15px; border-bottom: 1px solid var(--border);}
+        .toggle-header {cursor: pointer; padding: 10px 0; color: var(--primary); font-weight: 700; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center;}
+        .toggle-content {max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; padding-bottom: 15px;}
+        .open .toggle-content {max-height: 2000px; /* Large value to allow expansion */}
+        .arrow {transition: transform 0.3s;}
+        .open .arrow {transform: rotate(90deg);}
+
+
+        /* College Table Styling */
+        #college-prediction-list {border: none; padding: 0; background: none;}
+        #college-table th {background-color: var(--primary); color: white;}
+        #college-table tr:nth-child(even) {background-color: var(--overall-highlight);}
+
+
+        .error-msg {color: var(--error);font-weight: 500;margin-top: 15px;text-align: center;}
+        .disclaimer-note {color: var(--text-muted);font-size: 0.75rem;margin-top: 10px;text-align: center;}
+
+
+    </style></head><body>
+    <div class="container">
+        <header>
+            <h1>CAT Score Predictor</h1>
+            <p class="lead">Calculate your Raw Score and estimate your Percentile based on the latest CAT marking scheme.</p>
+        </header>
+
+
+        <main class="card">
+            <div class="inputs-area">
+                <h3 style="color: var(--primary);">1. User Details (Mandatory for Results)</h3>
+
+
+                <div class="mandatory-inputs">
+                    <div class="input-group">
+                        <label for="userName">Name of Candidate</label>
+                        <input id="userName" type="text" placeholder="Enter Full Name" required aria-label="user name">
+                    </div>
+                    <div class="input-group">
+                        <label for="userEmail">Email id</label>
+                        <input id="userEmail" type="email" placeholder="user@example.com" required aria-label="user email">
+                    </div>
+                    <div class="input-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div><label for="userState">State</label><input id="userState" type="text" placeholder="State" required aria-label="user state"></div>
+                        <div><label for="userCity">City</label><input id="userCity" type="text" placeholder="City" required aria-label="user city"></div>
+                    </div>
+                    <div class="input-group">
+                        <label for="userPhone">Phone Number</label>
+                        <input id="userPhone" type="text" placeholder="9876543210" required aria-label="user phone number">
+                    </div>
+                </div>
+
+
+                <h3 style="color: var(--primary);">2. Enter Your Attempts</h3>
+                
+                <div class="inputs-grid">
+
+
+                    <div class="sectional-input-box">
+                        <label>VARC (Verbal & Reading Comp.) [Max 24 Qs]</label>
+                        <div class="type-split">
+                            <div class="type-section">
+                                <h5>MCQ (C/W/B)</h5>
+                                <div class="row">
+                                    <input id="varcCMC" type="number" min="0" value="0" placeholder="C" aria-label="varc correct mcq">
+                                    <input id="varcWMC" type="number" min="0" value="0" placeholder="W" aria-label="varc wrong mcq">
+                                    <input id="varcBMC" type="number" min="0" value="0" placeholder="B" aria-label="varc blank mcq">
+                                </div>
+                            </div>
+                            <div class="type-section">
+                                <h5>TITA (C/W/B)</h5>
+                                <div class="row">
+                                    <input id="varcCTITA" type="number" min="0" value="0" placeholder="C" aria-label="varc correct tita">
+                                    <input id="varcWTITA" type="number" min="0" value="0" placeholder="W" aria-label="varc wrong tita">
+                                    <input id="varcBTITA" type="number" min="0" value="0" placeholder="B" aria-label="varc blank tita">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="sectional-input-box">
+                        <label>DILR (Data Inter. & Logical Rea.) [Max 22 Qs]</label>
+                        <div class="type-split">
+                            <div class="type-section">
+                                <h5>MCQ (C/W/B)</h5>
+                                <div class="row">
+                                    <input id="dilrCMC" type="number" min="0" value="0" placeholder="C" aria-label="dilr correct mcq">
+                                    <input id="dilrWMC" type="number" min="0" value="0" placeholder="W" aria-label="dilr wrong mcq">
+                                    <input id="dilrBMC" type="number" min="0" value="0" placeholder="B" aria-label="dilr blank mcq">
+                                </div>
+                            </div>
+                            <div class="type-section">
+                                <h5>TITA (C/W/B)</h5>
+                                <div class="row">
+                                    <input id="dilrCTITA" type="number" min="0" value="0" placeholder="C" aria-label="dilr correct tita">
+                                    <input id="dilrWTITA" type="number" min="0" value="0" placeholder="W" aria-label="dilr wrong tita">
+                                    <input id="dilrBTITA" type="number" min="0" value="0" placeholder="B" aria-label="dilr blank tita">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="sectional-input-box">
+                        <label>QA (Quantitative Ability) [Max 22 Qs]</label>
+                        <div class="type-split">
+                            <div class="type-section">
+                                <h5>MCQ (C/W/B)</h5>
+                                <div class="row">
+                                    <input id="qaCMC" type="number" min="0" value="0" placeholder="C" aria-label="qa correct mcq">
+                                    <input id="qaWMC" type="number" min="0" value="0" placeholder="W" aria-label="qa wrong mcq">
+                                    <input id="qaBMC" type="number" min="0" value="0" placeholder="B" aria-label="qa blank mcq">
+                                </div>
+                            </div>
+                            <div class="type-section">
+                                <h5>TITA (C/W/B)</h5>
+                                <div class="row">
+                                    <input id="qaCTITA" type="number" min="0" value="0" placeholder="C" aria-label="qa correct tita">
+                                    <input id="qaWTITA" type="number" min="0" value="0" placeholder="W" aria-label="qa wrong tita">
+                                    <input id="qaBTITA" type="number" min="0" value="0" placeholder="B" aria-label="qa blank tita">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="error-message" class="error-msg"></div>
+
+
+                <div class="controls">
+                    <button id="computeBtn" class="btn">Calculate Score</button>
+                </div>
+            </div>
+
+
+            <div class="result-area">
+                <h3 style="color: var(--primary); font-weight: 700;">3. Estimated Scorecard</h3>
+                
+                <div class="result-dashboard">
+                    <div class="stat-box">
+                        <h4>Overall Raw Score</h4>
+                        <span id="scoreForPercentile">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Predicted Percentile</h4>
+                        <span id="percentileRange">0.0%</span>
+                    </div>
+                </div>
+
+
+                <table class="scorecard-table">
+                    <thead>
+                        <tr>
+                            <th>Section</th>
+                            <th>Raw Score</th>
+                            <th>%ile Est.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="overall-summary">
+                            <td>TOTAL</td>
+                            <td id="totalRawScore">0</td>
+                            <td>N/A</td>
+                        </tr>
+                        <tr>
+                            <td>VARC</td>
+                            <td id="varcScore" class="score-col">0</td>
+                            <td id="varc-percentile">0%</td>
+                        </tr>
+                        <tr>
+                            <td>DILR</td>
+                            <td id="dilrScore" class="score-col">0</td>
+                            <td id="dilr-percentile">0%</td>
+                        </tr>
+                        <tr>
+                            <td>QA</td>
+                            <td id="qaScore" class="score-col">0</td>
+                            <td id="qa-percentile">0%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="disclaimer-note">
+                    Raw Score = (Correct $\times$ 3) - (Wrong $\text{MCQ} \times 1$). No penalty for TITA or blanks.
+                </div>
+            </div>
+        </main>
+        
+        <div class="secondary-content">
+            
+            <div id="college-prediction-list" class="toggle-section" onclick="toggleSection('college-list-section')">
+                <div class="toggle-header">
+                    Potential MBA Colleges (Based on Percentile) <span class="arrow">▶</span>
+                </div>
+                <div class="toggle-content" id="college-list-section">
+                    <p id="prediction-status">Click Calculate to see potential college matches.</p>
+                    <div id="college-list-container"></div>
+                </div>
+            </div>
+            
+            <div class="toggle-section" onclick="toggleSection('cat-rules-section')">
+                <div class="toggle-header">
+                    CAT Marking Scheme & Rules <span class="arrow">▶</span>
+                </div>
+                <div class="toggle-content" id="cat-rules-section">
+                    <p>The CAT marking system is crucial. The total maximum raw score is 204 (68 questions $\times$ 3 marks).</p>
+                    <ul>
+                        <li>a)Correct Answer:+3 Marks (for both MCQ and TITA).</li>
+                        <li>b)Incorrect MCQ:-1 Mark deducted.</li>
+                        <li>c)Incorrect TITA:0 Marks (No negative marking).</li>
+                        <li>d)Unattempted:0 Marks (No penalty).</li>
+                    </ul>
+                    <p>Percentiles are calculated based on Scaled Scores after normalization, so these estimates are based on historical Raw Score trends.</p>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    <script>
+        // --- College Data Structure (Placeholder) ---
+        const ALL_COLLEGE_DATA = [
+            {"College NAME": "IIM Ahmedabad", "Cutoff": 99.0, "City": "Ahmedabad", "State": "Gujarat"},
+            {"College NAME": "IIM Bangalore", "Cutoff": 99.0, "City": "Bangalore", "State": "Karnataka"},
+            {"College NAME": "IIM Calcutta", "Cutoff": 99.0, "City": "Kolkata", "State": "West Bengal"},
+            {"College NAME": "IIM Lucknow", "Cutoff": 98.0, "City": "Lucknow", "State": "Uttar Pradesh"},
+            {"College NAME": "IIM Kozhikode", "Cutoff": 97.5, "City": "Kozhikode", "State": "Kerala"},
+            {"College NAME": "IIM Indore", "Cutoff": 97.0, "City": "Indore", "State": "Madhya Pradesh"},
+            {"College NAME": "FMS Delhi", "Cutoff": 97.0, "City": "New Delhi", "State": "Delhi NCR"},
+            {"College NAME": "MDI Gurgaon", "Cutoff": 96.5, "City": "Gurgaon", "State": "Haryana"},
+            {"College NAME": "SPJIMR Mumbai", "Cutoff": 96.0, "City": "Mumbai", "State": "Maharashtra"},
+            {"College NAME": "IIM Mumbai (NITIE)", "Cutoff": 95.5, "City": "Mumbai", "State": "Maharashtra"},
+            {"College NAME": "IIM Shillong", "Cutoff": 93.0, "City": "Shillong", "State": "Meghalaya"},
+            {"College NAME": "IIM Trichy", "Cutoff": 92.0, "City": "Trichy", "State": "Tamil Nadu"},
+            {"College NAME": "IIM Udaipur", "Cutoff": 92.0, "City": "Udaipur", "State": "Rajasthan"},
+            {"College NAME": "IIM Ranchi", "Cutoff": 91.5, "City": "Ranchi", "State": "Jharkhand"},
+            {"College NAME": "IIM Raipur", "Cutoff": 91.0, "City": "Raipur", "State": "Chhattisgarh"},
+            {"College NAME": "IIM Rohtak", "Cutoff": 91.0, "City": "Rohtak", "State": "Haryana"},
+            {"College NAME": "IIM Visakhapatnam", "Cutoff": 90.0, "City": "Visakhapatnam", "State": "Andhra Pradesh"},
+            {"College NAME": "IIM Jammu", "Cutoff": 90.0, "City": "Jammu", "State": "Jammu & Kashmir"},
+            {"College NAME": "IIM Nagpur", "Cutoff": 89.0, "City": "Nagpur", "State": "Maharashtra"},
+            {"College NAME": "IIM Bodh Gaya", "Cutoff": 88.0, "City": "Bodh Gaya", "State": "Bihar"},
+            {"College NAME": "IIM Amritsar", "Cutoff": 87.5, "City": "Amritsar", "State": "Punjab"},
+            {"College NAME": "IIM Sambalpur", "Cutoff": 87.0, "City": "Sambalpur", "State": "Odisha"},
+            {"College NAME": "IIM Sirmaur", "Cutoff": 86.5, "City": "Sirmaur", "State": "Himachal Pradesh"},
+            {"College NAME": "IIM Kashipur", "Cutoff": 86.0, "City": "Kashipur", "State": "Uttarakhand"},
+            {"College NAME": "IIM Latur (IIM Nagpur Off-Campus)", "Cutoff": 85.0, "City": "Latur", "State": "Maharashtra"},
+            {"College NAME": "IIT Delhi (DoMS)", "Cutoff": 95.0, "City": "New Delhi", "State": "Delhi NCR"},
+            {"College NAME": "IIT Bombay (SJMSOM)", "Cutoff": 95.0, "City": "Mumbai", "State": "Maharashtra"},
+            {"College NAME": "IIT Madras (DoMS)", "Cutoff": 93.0, "City": "Chennai", "State": "Tamil Nadu"},
+            {"College NAME": "MICA Ahmedabad", "Cutoff": 85.0, "City": "Ahmedabad", "State": "Gujarat"},
+            {"College NAME": "GIM Goa (Goa Institute of Management)", "Cutoff": 85.0, "City": "North Goa", "State": "Goa"},
+            {"College NAME": "TAPMI Manipal", "Cutoff": 85.0, "City": "Manipal", "State": "Karnataka"},
+            {"College NAME": "IMT Ghaziabad", "Cutoff": 80.0, "City": "Ghaziabad", "State": "Uttar Pradesh"},
+            {"College NAME": "Great Lakes Institute of Management", "Cutoff": 80.0, "City": "Chennai", "State": "Tamil Nadu"},
+            {"College NAME": "K J Somaiya Institute of Management", "Cutoff": 75.0, "City": "Mumbai", "State": "Maharashtra"},
+            {"College NAME": "LBSIM New Delhi", "Cutoff": 75.0, "City": "New Delhi", "State": "Delhi NCR"},
+            {"College NAME": "BIMTECH Greater Noida", "Cutoff": 70.0, "City": "Greater Noida", "State": "Uttar Pradesh"},
+            {"College NAME": "FORE School of Management", "Cutoff": 70.0, "City": "New Delhi", "State": "Delhi NCR"},
+            {"College NAME": "Welingkar Mumbai (WeSchool)", "Cutoff": 70.0, "City": "Mumbai", "State": "Maharashtra"},
+            {"College NAME": "XIME Bangalore", "Cutoff": 65.0, "City": "Bangalore", "State": "Karnataka"},
+            {"College NAME": "Christ University", "Cutoff": 60.0, "City": "Bangalore", "State": "Karnataka"},
+            {"College NAME": "Jaipuria Institute of Management Lucknow", "Cutoff": 60.0, "City": "Lucknow", "State": "Uttar Pradesh"},
+            {"College NAME": "IIM Shillong (Off-Campus)", "Cutoff": 60.0, "City": "Guwahati", "State": "Assam"},
+            {"College NAME": "JAGSOM Bangalore", "Cutoff": 60.0, "City": "Bangalore", "State": "Karnataka"},
+            {"College NAME": "NTPC School of Business (NSB)", "Cutoff": 60.0, "City": "Noida", "State": "Uttar Pradesh"},
+            {"College NAME": "GL Bajaj Institute of Management", "Cutoff": 50.0, "City": "Greater Noida", "State": "Uttar Pradesh"},
+            {"College NAME": "UPES Dehradun", "Cutoff": 50.0, "City": "Dehradun", "State": "Uttarakhand"},
+            {"College NAME": "Amity Business School", "Cutoff": 50.0, "City": "Noida", "State": "Uttar Pradesh"},
+            {"College NAME": "RVS School of Management Studies (PG)", "Cutoff": 50.0, "City": "Coimbatore", "State": "Tamil Nadu"},
+            {"College NAME": "IIEBM Indus Business School - [IIEBM IBS]", "Cutoff": 50.0, "City": "Pune", "State": "Maharashtra"},
+            {"College NAME": "Jaipuria Institute of Management Jaipur", "Cutoff": 50.0, "City": "Jaipur", "State": "Rajasthan"}
+        ];
+
+
+        // --- Configuration for Google Sheet Integration ---
+        // STEP 1: Form submission endpoint for your Google Form.
+        const GOOGLE_SHEET_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe-0j5qY2B9M-0fM6Jm3vN0xYd_zK7-q8U3H4/formResponse'; 
+
+
+        // STEP 2: IMPORTANT: REPLACE THE PLACEHOLDER ENTRY IDs (entry.100...) with the actual IDs from your Google Form!
+        const GOOGLE_FORM_FIELD_MAP = {
+            'userName': 'entry.1000001',   // 🔴 REPLACE THIS with your Form's ID for 'Name of Candidate'
+            'userState': 'entry.1000002',  // 🔴 REPLACE THIS with your Form's ID for 'State'
+            'userCity': 'entry.1000003',   // 🔴 REPLACE THIS with your Form's ID for 'City'
+            'userPhone': 'entry.1000004',  // 🔴 REPLACE THIS with your Form's ID for 'Phone Number'
+            'userEmail': 'entry.1000005',  // 🔴 REPLACE THIS with your Form's ID for 'Email id'
+            'scoreForPercentile': 'entry.1000006', // 🔴 REPLACE THIS with your Form's ID for 'RawScore'
+            'percentileRange': 'entry.1000007'    // 🔴 REPLACE THIS with your Form's ID for 'OverallPercentile'
+        };
+        // --- End Configuration ---
+
+
+
+
+        // --- CAT-Specific Data: Scaled Score vs. Percentile Mapping (CAT 2024 Data) ---
+        // Scores here represent the approximate Scaled Score required to hit the corresponding percentile.
+        const overallPercentileMap = [
+            {score: 151, p: 100.0}, {score: 96, p: 99.0}, {score: 85, p: 98.0}, 
+            {score: 70, p: 95.0}, {score: 57, p: 90.0}, {score: 49, p: 85.0}, 
+            {score: 43, p: 80.0}
+        ];
+
+
+        const sectionalPercentiles = {
+            varc: [ 
+                {score: 59, p: 100}, {score: 41, p: 99}, {score: 36, p: 98}, 
+                {score: 30, p: 95}, {score: 24, p: 90}, {score: 20, p: 85}, {score: 18, p: 80} 
+            ],
+            dilr: [ 
+                {score: 63, p: 100}, {score: 38, p: 99}, {score: 34, p: 98}, 
+                {score: 27, p: 95}, {score: 22, p: 90}, {score: 19, p: 85}, {score: 17, p: 80} 
+            ],
+            qa: [ 
+                {score: 57, p: 100}, {score: 33, p: 99}, {score: 29, p: 98}, 
+                {score: 22, p: 95}, {score: 17, p: 90}, {score: 14, p: 85}, {score: 11, p: 80} 
+            ]
+        };
+
+
+        // --- CAT 2025/2024 Strict Question Limits (Approximate) ---
+        const maxQuestions = { varc: 24, dilr: 22, qa: 22 }; 
+        const maxQuestionsMCQ = { varc: 20, dilr: 14, qa: 16 };
+        const maxQuestionsTITA = { varc: 4, dilr: 8, qa: 6 };
+
+
+
+
+        function computeSectionScore(correctMCQ, wrongMCQ, correctTITA, wrongTITA) {
+            correctMCQ = Number(correctMCQ) || 0;
+            wrongMCQ = Number(wrongMCQ) || 0;
+            correctTITA = Number(correctTITA) || 0;
+            wrongTITA = Number(wrongTITA) || 0;
+            
+            const score = (correctMCQ * 3) - (wrongMCQ * 1) + (correctTITA * 3);
+            return score;
+        }
+
+
+        function linearInterpolatePercentile(score, scoreMap) {
+            if (!scoreMap || scoreMap.length === 0) return 0;
+            
+            const arr = scoreMap.slice().sort((a, b) => b.score - a.score);
+            
+            if (score >= arr[0].score) return arr[0].p;
+            if (score <= arr[arr.length - 1].score) return arr[arr.length - 1].p;
+            
+            for(let i = 1; i < arr.length; i++) {
+                const a = arr[i - 1], b = arr[i];
+                if(score <= a.score && score >= b.score) {
+                    const frac = (score - b.score) / (a.score - b.score);
+                    return (b.p + frac * (a.p - b.p));
+                }
+            }
+            return 0;
+        }
+
+
+        function displayPredictedColleges(predictedPercentile) {
+            const containerElement = document.getElementById('college-list-container');
+            const statusElement = document.getElementById('prediction-status');
+            const MAX_COLLEGES_TO_SHOW = 50;
+            
+            const filteredColleges = ALL_COLLEGE_DATA.filter(college => 
+                college.Cutoff <= predictedPercentile
+            ).sort((a, b) => b.Cutoff - a.Cutoff);
+
+
+            containerElement.innerHTML = ''; 
+
+
+            if (filteredColleges.length === 0) {
+                statusElement.textContent = `No colleges found matching the estimated ${predictedPercentile.toFixed(1)}% cutoff (Minimum cutoff listed is 50%).`;
+            } else {
+                const collegesToShow = filteredColleges.slice(0, MAX_COLLEGES_TO_SHOW);
+                
+                statusElement.innerHTML = `<strong>${collegesToShow.length} Potential Colleges</strong> Matching Estimated <strong>${predictedPercentile.toFixed(1)}%</strong> Cutoff (Top 50):`;
+                
+                // Create Table Structure
+                const table = document.createElement('table');
+                table.id = 'college-table';
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>College Name</th>
+                            <th>City, State</th>
+                            <th>Cutoff (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                `;
+                
+                const tbody = table.querySelector('tbody');
+                
+                collegesToShow.forEach((college, index) => {
+                    const row = tbody.insertRow();
+                    row.insertCell().textContent = index + 1;
+                    row.insertCell().innerHTML = `<strong>${college['College NAME']}</strong>`; 
+                    row.insertCell().textContent = `${college.City}, ${college.State}`;
+                    row.insertCell().textContent = `${college.Cutoff}%`;
+                });
+                
+                containerElement.appendChild(table);
+            }
+        }
+        
+        // --- FUNCTION: SUBMIT DATA TO GOOGLE SHEET ---
+        function submitUserData(rawScore, percentile) {
+            if (GOOGLE_SHEET_URL.includes('YOUR_GOOGLE_FORM_SUBMISSION_URL_HERE')) {
+                console.warn("Google Sheet submission skipped: GOOGLE_SHEET_URL is not configured.");
+                return;
+            }
+
+
+            const data = {};
+            
+            // Collect data based on the mapping and set calculated values
+            for (const htmlId in GOOGLE_FORM_FIELD_MAP) {
+                const formEntryId = GOOGLE_FORM_FIELD_MAP[htmlId];
+                let value;
+                
+                if (htmlId === 'scoreForPercentile') {
+                    value = rawScore;
+                } else if (htmlId === 'percentileRange') {
+                    value = percentile + '%';
+                } else {
+                    const element = document.getElementById(htmlId);
+                    if (element) {
+                        value = element.value.trim();
+                    }
+                }
+                
+                // The key is the Form Entry ID (e.g., entry.123456789)
+                data[formEntryId] = value; 
+            }
+
+
+            // Simple POST using Fetch API
+            fetch(GOOGLE_SHEET_URL, {
+                method: 'POST',
+                mode: 'no-cors', 
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams(data).toString()
+            })
+            .then(() => console.log('User data submitted successfully (check Google Sheet).'))
+            .catch(error => console.error('Error submitting data:', error));
+        }
+        // --- END FUNCTION ---
+
+
+
+
+        function updateResults(inputs, scores) {
+            
+            const overallRawScore = scores.varc + scores.dilr + scores.qa;
+            const overallMCQCorrect = inputs.varcCMC + inputs.dilrCMC + inputs.qaCMC;
+            const overallTITACorrect = inputs.varcCTITA + inputs.dilrCTITA + inputs.qaCTITA;
+            const totalMCQWrong = inputs.varcWMC + inputs.dilrWMC + inputs.qaWMC;
+
+
+            // --- Calculate Percentiles ---
+            const overallPct = linearInterpolatePercentile(overallRawScore, overallPercentileMap);
+            
+            const varcPct = linearInterpolatePercentile(scores.varc, sectionalPercentiles.varc);
+            const dilrPct = linearInterpolatePercentile(scores.dilr, sectionalPercentiles.dilr);
+            const qaPct = linearInterpolatePercentile(scores.qa, sectionalPercentiles.qa);
+
+
+            // Update Scorecard
+            document.getElementById('varcScore').textContent = scores.varc;
+            document.getElementById('dilrScore').textContent = scores.dilr;
+            document.getElementById('qaScore').textContent = scores.qa;
+
+
+            // Update Overall Summary
+            document.getElementById('totalRawScore').textContent = overallRawScore;
+            document.getElementById('scoreForPercentile').textContent = overallRawScore; 
+            document.getElementById('percentileRange').textContent = `${overallPct.toFixed(1)}%`;
+            
+            // Update Sectional Percentiles
+            document.getElementById('varc-percentile').textContent = `${varcPct.toFixed(0)}%`;
+            document.getElementById('dilr-percentile').textContent = `${dilrPct.toFixed(0)}%`;
+            document.getElementById('qa-percentile').textContent = `${qaPct.toFixed(0)}%`;
+
+
+            document.getElementById('error-message').textContent = '';
+                
+            // --- DYNAMIC COLLEGE PREDICTION CALL ---
+            displayPredictedColleges(overallPct);
+            
+            // --- SUBMIT USER DATA AFTER CALCULATION ---
+            submitUserData(overallRawScore, overallPct.toFixed(1));
+        }
+
+
+
+
+        document.getElementById('computeBtn').addEventListener('click', () => {
+            const errorElement = document.getElementById('error-message');
+            errorElement.textContent = ''; 
+
+
+            try {
+                // --- 1. Client-side Mandatory Field Validation ---
+                const mandatoryFields = ['userName', 'userState', 'userCity', 'userPhone', 'userEmail'];
+                for (const fieldId of mandatoryFields) {
+                    const field = document.getElementById(fieldId);
+                    if (!field.value.trim()) {
+                        throw new Error(`Mandatory field: ${fieldId} must be filled.`);
+                    }
+                }
+                
+                // --- 2. Get Score Inputs ---
+                const inputs = {
+                    // VARC
+                    varcCMC: Number(document.getElementById('varcCMC').value) || 0,
+                    varcWMC: Number(document.getElementById('varcWMC').value) || 0,
+                    varcBMC: Number(document.getElementById('varcBMC').value) || 0,
+                    varcCTITA: Number(document.getElementById('varcCTITA').value) || 0,
+                    varcWTITA: Number(document.getElementById('varcWTITA').value) || 0,
+                    varcBTITA: Number(document.getElementById('varcBTITA').value) || 0,
+                    // DILR
+                    dilrCMC: Number(document.getElementById('dilrCMC').value) || 0,
+                    dilrWMC: Number(document.getElementById('dilrWMC').value) || 0,
+                    dilrBMC: Number(document.getElementById('dilrBMC').value) || 0,
+                    dilrCTITA: Number(document.getElementById('dilrCTITA').value) || 0,
+                    dilrWTITA: Number(document.getElementById('dilrWTITA').value) || 0,
+                    dilrBTITA: Number(document.getElementById('dilrBTITA').value) || 0,
+                    // QA
+                    qaCMC: Number(document.getElementById('qaCMC').value) || 0,
+                    qaWMC: Number(document.getElementById('qaWMC').value) || 0,
+                    qaBMC: Number(document.getElementById('qaBMC').value) || 0,
+                    qaCTITA: Number(document.getElementById('qaCTITA').value) || 0,
+                    qaWTITA: Number(document.getElementById('qaWTITA').value) || 0,
+                    qaBTITA: Number(document.getElementById('qaBTITA').value) || 0
+                };
+                
+                // --- 3. Input Validation (Strict CAT Limits) ---
+                const varcTotal = inputs.varcCMC + inputs.varcWMC + inputs.varcBMC + inputs.varcCTITA + inputs.varcWTITA + inputs.varcBTITA;
+                const dilrTotal = inputs.dilrCMC + inputs.dilrWMC + inputs.dilrBMC + inputs.dilrCTITA + inputs.dilrWTITA + inputs.dilrBTITA;
+                const qaTotal = inputs.qaCMC + inputs.qaWMC + inputs.qaBMC + inputs.qaCTITA + inputs.qaWTITA + inputs.qaBTITA;
+
+
+                // Validate Totals
+                if (varcTotal > maxQuestions.varc) {
+                    throw new Error(`VARC total attempts/blanks (${varcTotal}) exceeds the maximum of ${maxQuestions.varc} questions.`);
+                }
+                if (dilrTotal > maxQuestions.dilr) {
+                    throw new Error(`DILR total attempts/blanks (${dilrTotal}) exceeds the maximum of ${maxQuestions.dilr} questions.`);
+                }
+                if (qaTotal > maxQuestions.qa) {
+                    throw new Error(`QA total attempts/blanks (${qaTotal}) exceeds the maximum of ${maxQuestions.qa} questions.`);
+                }
+
+
+                // Validate TITA/MCQ components (Approximate check based on standard pattern)
+                if ((inputs.varcCMC + inputs.varcWMC + inputs.varcBMC) > maxQuestionsMCQ.varc || (inputs.varcCTITA + inputs.varcWTITA + inputs.varcBTITA) > maxQuestionsTITA.varc) {
+                    throw new Error(`VARC MCQ/TITA distribution is incorrect (Max MCQ: ${maxQuestionsMCQ.varc}, Max TITA: ${maxQuestionsTITA.varc}).`);
+                }
+                 if ((inputs.dilrCMC + inputs.dilrWMC + inputs.dilrBMC) > maxQuestionsMCQ.dilr || (inputs.dilrCTITA + inputs.dilrWTITA + inputs.dilrBTITA) > maxQuestionsTITA.dilr) {
+                    throw new Error(`DILR MCQ/TITA distribution is incorrect (Max MCQ: ${maxQuestionsMCQ.dilr}, Max TITA: ${maxQuestionsTITA.dilr}).`);
+                }
+                 if ((inputs.qaCMC + inputs.qaWMC + inputs.qaBMC) > maxQuestionsMCQ.qa || (inputs.qaCTITA + inputs.qaWTITA + inputs.qaBTITA) > maxQuestionsTITA.qa) {
+                    throw new Error(`QA MCQ/TITA distribution is incorrect (Max MCQ: ${maxQuestionsMCQ.qa}, Max TITA: ${maxQuestionsTITA.qa}).`);
+                }
+
+
+
+
+                // --- 4. Calculate Sectional Raw Scores ---
+                const scores = {
+                    varc: computeSectionScore(inputs.varcCMC, inputs.varcWMC, inputs.varcCTITA, inputs.varcWTITA),
+                    dilr: computeSectionScore(inputs.dilrCMC, inputs.dilrWMC, inputs.dilrCTITA, inputs.dilrWTITA),
+                    qa: computeSectionScore(inputs.qaCMC, inputs.qaWMC, inputs.qaCTITA, inputs.qaWTITA),
+                };
+
+
+                // --- 5. Update Results & Submit Data ---
+                updateResults(inputs, scores);
+
+
+            } catch (err) { 
+                console.error('Compute/Validation error', err); 
+                errorElement.textContent = `❌ ERROR: ${err.message}`;
+                
+                // Reset display on error
+                document.getElementById('scoreForPercentile').textContent = '0';
+                document.getElementById('totalRawScore').textContent = '0';
+                document.getElementById('percentileRange').textContent = '0.0%';
+                document.getElementById('varcScore').textContent = '0';
+                document.getElementById('dilrScore').textContent = '0';
+                document.getElementById('qaScore').textContent = '0';
+                document.getElementById('varc-percentile').textContent = '0%';
+                document.getElementById('dilr-percentile').textContent = '0%';
+                document.getElementById('qa-percentile').textContent = '0%';
+                document.getElementById('prediction-status').textContent = "Enter your scores and click Calculate to see potential college matches.";
+                document.getElementById('college-list-container').innerHTML = ''; 
+            }
+        });
+        
+        // --- Custom JS for simple collapsible sections ---
+        function toggleSection(id) {
+            const section = document.getElementById(id).parentNode;
+            section.classList.toggle('open');
+        }
+    </script></body></html>
